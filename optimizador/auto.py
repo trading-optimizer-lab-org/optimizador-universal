@@ -16,6 +16,7 @@ import time
 import uuid
 
 from aprender import Memoria
+from automejora import activo
 from descubrir import descubrir
 from medir import comparar
 from recursos import medir, saturado, turno
@@ -105,9 +106,9 @@ def evaluar(base, candidato, cfg, final=False):
     return res
 
 
-def propuestas(raiz, cfg):
+def propuestas(raiz, cfg, prefiltro=False):
     if not cfg.get("generador"):
-        for v in generar(raiz):
+        for v in generar(raiz, prefiltro):
             # La posición de una línea distingue variantes, pero no la técnica aprendida.
             v["nombre"] = v["nombre"].rsplit("-", 1)[0]
             yield v
@@ -188,7 +189,8 @@ def campana(raiz, cfg, almacen):
         informe["fuente"] = firma
         shutil.copytree(original, mejor)
         archivos, vistos = set(), set()
-        contexto = huella(firma, json.dumps(cfg, sort_keys=True), sys.version, platform.platform(),
+        informe["prefiltro"] = activo(memoria)
+        contexto = huella(firma, informe["prefiltro"], json.dumps(cfg, sort_keys=True), sys.version, platform.platform(),
                            platform.node(), *(f.read_bytes() for f in sorted(Path(__file__).parent.glob("*.py"))))
         while True:
             progreso = False
@@ -196,7 +198,7 @@ def campana(raiz, cfg, almacen):
                 copia = Path(analisis) / "proyecto"
                 shutil.copytree(mejor, copia)
                 prioridades = memoria.resumen()["reglas"]
-                variantes = sorted(propuestas(copia, cfg),
+                variantes = sorted(propuestas(copia, cfg, informe["prefiltro"]),
                                    key=lambda x: -prioridades.get(x["nombre"], {}).get("prioridad", 0))
             for v in variantes:
                 rel, regla = v["archivo"], v["nombre"]

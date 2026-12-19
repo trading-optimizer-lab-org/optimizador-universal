@@ -35,6 +35,8 @@ jobs:
       - name: Ejecutar pruebas con datos sintéticos
         id: pruebas
         run: python -m unittest discover -s optimizador -v
+      - name: Comparar estrategias de análisis sobre el mismo corpus
+        run: python optimizador/automejora.py
       - name: Resumir resultados
         if: always()
         shell: pwsh

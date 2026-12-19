@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import auto
 import demo
+import automejora
 
 
 class Integracion(unittest.TestCase):
@@ -29,6 +30,15 @@ class Integracion(unittest.TestCase):
                        cwd=self.raiz, check=True)
         self.assertEqual((self.raiz / "calculo.py").read_text(), demo.FUENTE)
         self.assertEqual(auto.Memoria(self.datos).resumen()["intentos"], 1)
+
+    def test_prefiltro_equivalente_y_revocable(self):
+        from variantes import _python
+        for datos in list(automejora.corpus()) + [b"x = 1", "x = 'día'".encode()]:
+            self.assertEqual(list(_python(datos, True)), list(_python(datos, False)))
+        m = auto.Memoria(self.datos)
+        for estado in ("aceptado", "rechazado"):
+            m.guardar(automejora.firma(), "prefiltro", estado, 0, 1)
+            self.assertEqual(automejora.activo(m), estado == "aceptado")
 
     def test_verificacion_final_falla(self):
         cfg = dict(demo.PERFIL, final=[["{python}", "-c", "raise SystemExit(7)"]])

@@ -26,7 +26,10 @@ def _llamada(nodo, nombre):
             and nodo.func.id == nombre and not nodo.keywords)
 
 
-def _python(datos):
+def _python(datos, prefiltro=False):
+    # Las reglas actuales exigen un nodo For. En ASCII su palabra clave es literal.
+    if prefiltro and datos.isascii() and b"for" not in datos and b"coding" not in datos:
+        return
     arbol = ast.parse(datos)
     lineas = datos.split(b"\n")
     offsets = [0]
@@ -92,7 +95,7 @@ def _javascript(datos):
                m["cadena"] + b".includes(" + m["valor"] + b")")
 
 
-def generar(raiz: Path):
+def generar(raiz: Path, prefiltro=False):
     """Genera en orden estable sin ejecutar ni escribir el código de entrada."""
     for carpeta, subdirs, archivos in os.walk(raiz):
         base = Path(carpeta)
@@ -108,8 +111,8 @@ def generar(raiz: Path):
             relativo = ruta.relative_to(raiz).as_posix()
             try:
                 datos.decode("utf-8")
-                reglas = _python if ruta.suffix == ".py" else _javascript
-                for regla, a, b, cambio in reglas(datos):
+                cambios = _python(datos, prefiltro) if ruta.suffix == ".py" else _javascript(datos)
+                for regla, a, b, cambio in cambios:
                     yield dict(nombre=f"{regla}-{a}", archivo=relativo, antes=datos,
                                despues=datos[:a] + cambio + datos[b:])
             except (SyntaxError, UnicodeError, RecursionError):
