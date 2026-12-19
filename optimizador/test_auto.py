@@ -37,6 +37,9 @@ class Integracion(unittest.TestCase):
         self.assertFalse((Path(r["carpeta"]) / "mejora.patch").exists())
 
     def test_proteger(self):
+        alias = self.raiz / ".." / self.raiz.name
+        self.assertEqual(auto.seguro(alias, "calculo.py", demo.PERFIL),
+                         self.raiz.resolve() / "calculo.py")
         self.assertFalse(auto.coincide("otro/src/a.py", "src/*.py"))
         self.assertTrue(auto.coincide("src/lib/a.py", "src/**/*.py"))
         self.assertTrue(auto.coincide("src/a.py", "src/**/*.py"))

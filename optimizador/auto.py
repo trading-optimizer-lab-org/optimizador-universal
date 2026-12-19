@@ -136,8 +136,10 @@ def coincide(archivo, patron):
 
 
 def seguro(raiz, archivo, cfg):
+    # TEMP puede incluir un alias 8.3 de Windows. Resolver solo la raíz de confianza.
+    raiz = raiz.resolve(strict=True)
     p = raiz / archivo
-    if (not p.resolve().is_relative_to(raiz.resolve()) or p.resolve() != p.absolute()
+    if (not p.resolve().is_relative_to(raiz) or p.resolve() != p.absolute()
             or not p.is_file() or p.relative_to(raiz).as_posix() != archivo):
         raise ValueError("Ruta de propuesta inválida")
     partes = [s.lower() for s in Path(archivo).parts]
@@ -180,7 +182,7 @@ def campana(raiz, cfg, almacen):
     def guardar():
         (salida / "informe.json").write_text(json.dumps(informe, indent=2), encoding="utf-8")
     with turno(almacen, timeout=cfg.get("espera", 120)), tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
+        tmp = Path(tmp).resolve()
         original, mejor = tmp / "original", tmp / "mejor"
         firma = copiar(raiz, original)
         informe["fuente"] = firma
