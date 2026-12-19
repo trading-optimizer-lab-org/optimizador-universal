@@ -45,6 +45,7 @@ class Integracion(unittest.TestCase):
         r = auto.campana(self.raiz, cfg, self.datos)
         self.assertEqual(r["estado"], "error")
         self.assertFalse((Path(r["carpeta"]) / "mejora.patch").exists())
+        self.assertEqual(auto.Memoria(self.datos).resumen()["recomendaciones"], [])
 
     def test_proteger(self):
         alias = self.raiz / ".." / self.raiz.name

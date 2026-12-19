@@ -2,6 +2,11 @@ name: Evaluar optimizador
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'optimizador/**'
+      - '.github/workflows/evaluar.yml'
   pull_request:
     paths:
       - 'optimizador/**'

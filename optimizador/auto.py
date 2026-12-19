@@ -188,7 +188,7 @@ def campana(raiz, cfg, almacen):
         firma = copiar(raiz, original)
         informe["fuente"] = firma
         shutil.copytree(original, mejor)
-        archivos, vistos = set(), set()
+        archivos, vistos, provisionales = set(), set(), []
         informe["prefiltro"] = activo(memoria)
         contexto = huella(firma, informe["prefiltro"], json.dumps(cfg, sort_keys=True), sys.version, platform.platform(),
                            platform.node(), *(f.read_bytes() for f in sorted(Path(__file__).parent.glob("*.py"))))
@@ -228,7 +228,10 @@ def campana(raiz, cfg, almacen):
                     except (RuntimeError, subprocess.TimeoutExpired) as e:
                         res = dict(estado="error", motivo=str(e))
                 duracion = time.monotonic() - inicio
-                memoria.guardar(clave, regla, res["estado"], res.get("mejora", 0), duracion)
+                if res["estado"] == "aceptado":
+                    provisionales.append((clave, regla, res["mejora"], duracion))
+                else:
+                    memoria.guardar(clave, regla, res["estado"], res.get("mejora", 0), duracion)
                 informe["intentos"].append(dict(res, archivo=rel, regla=regla, segundos=duracion))
                 guardar()
                 if res["estado"] == "aceptado":
@@ -252,6 +255,11 @@ def campana(raiz, cfg, almacen):
                     informe["estado"] = "fuente_modificada"
                 else:
                     (salida / "mejora.patch").write_bytes(parche(original, mejor, archivos))
+            for clave, regla, mejora, duracion in provisionales:
+                # Un fallo combinado no demuestra qué propuesta individual lo causó.
+                confirmado = informe["estado"] == "aceptado"
+                memoria.guardar(clave, regla, "aceptado" if confirmado else "inconcluso",
+                                mejora if confirmado else 0, duracion)
         elif not informe["intentos"]:
             informe["estado"] = "sin_propuestas"
         elif any(x["estado"] in ("error", "inconcluso") for x in informe["intentos"]):

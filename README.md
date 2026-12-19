@@ -13,6 +13,8 @@ python optimizador/auto.py memoria
 python optimizador/auto.py plan ../mi-proyecto
 ```
 
+Para analizar varios proyectos juntos, usa `python optimizador/iniciar.py ../uno ../dos`. Añade `--ejecutar` para iniciar campañas con las pruebas detectadas en proyectos de confianza. También puedes pasar `--perfil ruta/perfil.json`. La primera ejecución calibra el analizador si no existe un resultado compatible. La salida de iniciar.py devuelve cero únicamente cuando todas las campañas han generado mejoras verificadas.
+
 El plan solo inspecciona el proyecto. El archivo de campaña sí ejecuta comandos. Usa exclusivamente proyectos, generadores y perfiles de confianza en un entorno desechable y sin credenciales. Las carpetas temporales separan archivos, pero los procesos conservan los permisos y las variables del usuario. No ejecutes propuestas de terceros en tu sesión de trabajo.
 
 ## Campañas
@@ -58,7 +60,7 @@ El primer comando comprueba la sintaxis. El segundo descubre los archivos `test_
 
 ## GitHub Actions
 
-En **Actions → Evaluar optimizador → Run workflow**, selecciona la rama revisada y confirma la ejecución. El flujo manual ejecuta los mismos comandos en dos máquinas independientes. El resumen muestra el estado de cada comprobación por sistema operativo.
+Los cambios del motor y del flujo se verifican al entrar en main o al abrir una propuesta de cambio. Para ejecutar la verificación bajo demanda, ve a **Actions → Evaluar optimizador → Run workflow** y selecciona la rama revisada. El flujo ejecuta los mismos comandos en dos máquinas independientes y compara las estrategias de análisis. El resumen muestra el estado de cada comprobación por sistema operativo.
 
 Los registros son públicos. Usa solo casos sintéticos y evita incluir datos privados o credenciales en las pruebas y sus mensajes. El flujo solo necesita permiso de lectura del contenido del repositorio y no requiere configurar secretos.
 
