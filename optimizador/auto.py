@@ -5,7 +5,6 @@ import fnmatch
 from functools import lru_cache
 import hashlib
 import json
-import os
 from pathlib import Path
 import platform
 import shutil
@@ -17,6 +16,7 @@ import uuid
 
 from aprender import Memoria
 from automejora import activo
+from cambios import archivos_proyecto
 from descubrir import descubrir
 from medir import comparar
 from recursos import medir, saturado, turno
@@ -33,26 +33,12 @@ def huella(*datos):
 
 
 def copiar(origen, destino):
-    # Git delimita los archivos de trabajo. Sin Git se omiten dependencias y secretos comunes.
-    if (origen / ".git").exists():
-        salida = subprocess.check_output(["git", "ls-files", "-z"], cwd=origen)
-        rutas = (origen / os.fsdecode(s) for s in salida.split(b"\0") if s)
-    else:
-        def recorrer():
-            for carpeta, dirs, archivos in os.walk(origen):
-                dirs[:] = [d for d in dirs if d not in {
-                    ".git", ".venv", "node_modules", "__pycache__", ".env", ".ssh",
-                    ".pytest_cache", "venv", ".optimizador"}]
-                for archivo in archivos:
-                    yield Path(carpeta) / archivo
-        rutas = recorrer()
+    origen = origen.resolve(strict=True)
+    if destino.resolve().is_relative_to(origen):
+        raise ValueError("La instantánea debe quedar fuera del proyecto")
     hashes = {}
     destino.mkdir()
-    for ruta in rutas:
-        if ruta.is_symlink() or ruta.resolve() != ruta.absolute():
-            raise ValueError(f"Enlace fuera de la instantánea: {ruta.name}")
-        if ruta.name.startswith(".env") or not ruta.is_file():
-            continue
+    for ruta in archivos_proyecto(origen):
         rel = ruta.relative_to(origen)
         nueva = destino / rel
         nueva.parent.mkdir(parents=True, exist_ok=True)
